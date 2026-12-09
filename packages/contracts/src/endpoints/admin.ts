@@ -1,4 +1,4 @@
-import { isoDateTimeSchema, uuidSchema } from "@repo/validation";
+import { emailSchema, isoDateTimeSchema, personNameSchema, uuidSchema } from "@repo/validation";
 import { z } from "zod";
 import { dataEnvelope, listEnvelope } from "../envelope";
 import { userRoleSchema } from "../enums";
@@ -23,6 +23,8 @@ export const adminUserSchema = z.object({
   status: userStatusSchema,
   createdAt: isoDateTimeSchema,
   lastActiveAt: isoDateTimeSchema.nullable(),
+  /** True for an invited account that has not chosen its first password yet. */
+  invitePending: z.boolean(),
 });
 export type AdminUser = z.infer<typeof adminUserSchema>;
 
@@ -39,6 +41,20 @@ export const updateUserRequestSchema = z
     message: "Provide a role or a status",
   });
 export type UpdateUserRequest = z.infer<typeof updateUserRequestSchema>;
+
+/**
+ * POST /api/v1/admin/users/invite: an admin invites an instructor by email. The account is
+ * created at once and the person chooses a first password from the emailed link (valid 7 days).
+ * Admins are created only by the seed or CLI, so `role` is always "instructor".
+ */
+export const inviteUserRequestSchema = z
+  .object({
+    name: personNameSchema,
+    email: emailSchema,
+    role: z.literal("instructor"),
+  })
+  .strict();
+export type InviteUserRequest = z.infer<typeof inviteUserRequestSchema>;
 
 /** GET /api/v1/admin/audit-logs query. */
 export const listAuditLogsQuerySchema = z.object({

@@ -4,7 +4,7 @@ export interface EmailMessage {
   text: string;
   html: string;
   /** Category for logs and tests; never contains personal data. */
-  tag: "verify-email" | "reset-password" | "welcome";
+  tag: "verify-email" | "reset-password" | "invite" | "welcome";
 }
 
 export interface EmailProvider {

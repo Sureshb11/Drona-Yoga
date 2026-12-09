@@ -24,7 +24,7 @@ Items marked **[OPEN]** have a proposed default that needs your confirmation (se
 | View own attendance and materials                         |             |              |      ✓       |
 
 - One user has one role. A person who is both instructor and student uses two accounts. This keeps authorization simple. **[OPEN — D-09]**
-- Instructors are created or invited by an admin. Students self-register and must verify their email.
+- Instructors are invited by a super admin (name and email). The account is created at once as an active instructor and the person gets an email with a link to choose their first password. The link is valid for 7 days and works once; until it is used the account can't sign in. An admin can resend the invite while no password is set, which replaces the link. An email that already has an account can't be invited: change that account's role instead. Students self-register and must verify their email.
 - Super Admin accounts are created only by a seed or CLI command, never through public sign-up.
 
 ## 2. Plans and subscriptions

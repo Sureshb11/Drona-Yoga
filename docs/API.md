@@ -135,14 +135,17 @@ Better Auth's own HTTP handler isn't mounted, so only these endpoints exist.
 
 ### Admin
 
-| Endpoint                      | Auth                  | Input                                                                                                    | Success               |
-| ----------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- | --------------------- |
-| `GET /admin/users`            | 🅰 `[users.read]`      | query `q?`, `role?`, `status?`, `limit` (1–100, default 25), `cursor?`                                   | `200` list of users   |
-| `GET /admin/users/{userId}`   | 🅰 `[users.read]`      | `userId` (uuid)                                                                                          | `200 { data: user }`  |
-| `PATCH /admin/users/{userId}` | 🅰 `[users.manage]`    | `{ role?, status?: "active" \| "suspended", reason }` (role or status required, reason 3–500 characters) | `200 { data: user }`  |
-| `GET /admin/audit-logs`       | 🅰 `[audit_logs.read]` | query `entityType?`, `entityId?`, `actorId?`, `limit` (1–100, default 50), `cursor?`                     | `200` list of entries |
+| Endpoint                            | Auth                           | Input                                                                                                    | Success               |
+| ----------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------- | --------------------- |
+| `GET /admin/users`                  | 🅰 `[users.read]`               | query `q?`, `role?`, `status?`, `limit` (1–100, default 25), `cursor?`                                   | `200` list of users   |
+| `GET /admin/users/{userId}`         | 🅰 `[users.read]`               | `userId` (uuid)                                                                                          | `200 { data: user }`  |
+| `PATCH /admin/users/{userId}`       | 🅰 `[users.manage]`             | `{ role?, status?: "active" \| "suspended", reason }` (role or status required, reason 3–500 characters) | `200 { data: user }`  |
+| `POST /admin/users/invite`          | 🅰 super admin `[users.manage]` | `{ name, email, role: "instructor" }` (strict)                                                           | `201 { data: user }`  |
+| `POST /admin/users/{userId}/invite` | 🅰 super admin `[users.manage]` | `userId` (uuid), no body                                                                                 | `200 { data: user }`  |
+| `GET /admin/audit-logs`             | 🅰 `[audit_logs.read]`          | query `entityType?`, `entityId?`, `actorId?`, `limit` (1–100, default 50), `cursor?`                     | `200` list of entries |
 
-- A user is `{ id, name, email, emailVerified, role, status, createdAt, lastActiveAt }`. `q`
+- A user is `{ id, name, email, emailVerified, role, status, createdAt, lastActiveAt,
+invitePending }`. `invitePending` is true while an invited account has no password yet. `q`
   searches name and email (case-insensitive; `%` and `_` are matched literally).
 - An audit entry is `{ id, actorId, action, entityType, entityId, before, after, requestId,
 createdAt }`.
@@ -150,6 +153,18 @@ createdAt }`.
   (`user.access_changed`, with the reason). It refuses (`422 BUSINESS_RULE_VIOLATION`) to remove
   your own admin access, or to demote or suspend the last active admin. Suspending a user ends
   all their sessions at once. Making someone an instructor creates their instructor profile.
+- `POST /admin/users/invite` creates an active instructor (email counted as confirmed) with its
+  profile, plus a single-use link to choose the first password (the reset-password page with
+  `&invite=1`, valid 7 days), and audits `user.invited`, all in one transaction. The email is
+  sent only after the commit. Only `instructor` can be invited (admins come from the seed or CLI).
+  An existing email is `409 CONFLICT`. Until the link is used the account can't sign in; the
+  link is redeemed with `POST /auth/reset-password`. If the email can't be sent the account still
+  exists and the answer is `503 SERVICE_UNAVAILABLE`: resend the invite.
+- `POST /admin/users/{userId}/invite` replaces the link (the old one stops working), audits
+  `user.invite_resent` and emails the new one. It is `422 BUSINESS_RULE_VIOLATION` once the user
+  has a password, or while the account is suspended.
+- Invites and resends share a limit of 20 an hour per admin (`429 RATE_LIMITED`). Any other role
+  gets `403`, even one granted `users.manage`.
 - A malformed `userId` is `400`; an unknown one is `404`. A tampered cursor is `400`.
 - Instructors and students get `403 FORBIDDEN` on every admin endpoint.
 
@@ -394,7 +409,7 @@ These are designed but not built yet. Each lands in the roadmap phase for its fe
 
 **Users and instructors** 🅰
 
-- `POST /admin/instructors/invite`, `GET /admin/instructors`
+- `GET /admin/instructors` (invites are implemented: `POST /admin/users/invite`)
 
 **Batches** (the rest is implemented above)
 

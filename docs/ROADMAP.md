@@ -245,6 +245,9 @@ need devices, an EAS project and test credentials).
 ## Phase 7: Admin dashboard, reports, analytics and remaining communication (next; Phase 8 was done first)
 
 - Overview metrics, reports with CSV export, system settings, audit-log viewer (web).
+- Mobile admin (D-61, built 2026-12-09): the Manage tab with people and teacher invites,
+  batches, memberships, plans and add-ons, payments, reports and the audit log. Settings and CSV
+  export remain.
 - Move the pages still on development data to live data (KNOWN-ISSUES.md, "Features hidden in
   production"): dashboards, attendance, materials, profile, instructor and student lists.
 - From the old Phase 6: notification preferences, announcement and reminder email, learning

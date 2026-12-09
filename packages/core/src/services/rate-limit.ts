@@ -15,6 +15,8 @@ export const RATE_LIMITS = {
   passwordReset: { limit: 3, windowSeconds: 900 },
   verificationEmail: { limit: 3, windowSeconds: 900 },
   verifyToken: { limit: 10, windowSeconds: 600 },
+  /** Per admin: instructor invites and invite resends together. */
+  adminInvite: { limit: 20, windowSeconds: 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

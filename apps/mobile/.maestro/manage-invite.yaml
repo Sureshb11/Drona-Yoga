@@ -1,0 +1,49 @@
+# Admin flow: the seeded admin signs in, opens Manage, invites a teacher and sees them listed as
+# invited. Needs the same setup as smoke.yaml plus a seeded database (pnpm db:setup), and the
+# local email provider (the invite link is printed in the dev-server log). Pass the seed password
+# from packages/core/src/seed/development.ts without writing it into this file:
+#   maestro test -e MAESTRO_APP_ID=<app id> -e MAESTRO_SEED_PASSWORD=<password> .maestro/manage-invite.yaml
+# Each run invites a new address, so it can be repeated on the same database.
+appId: ${MAESTRO_APP_ID}
+name: Manage - admin invites a teacher
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Live online yoga"
+    timeout: 20000
+- tapOn: "Sign in"
+- tapOn:
+    id: "sign-in-email"
+- inputText: "admin@drona-yoga.test"
+- tapOn:
+    id: "sign-in-password"
+- inputText: ${MAESTRO_SEED_PASSWORD}
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "home-admin"
+    timeout: 20000
+- tapOn:
+    id: "tab-manage"
+- tapOn:
+    id: "manage-people"
+- tapOn:
+    id: "people-invite"
+- tapOn:
+    id: "invite-name"
+- inputText: "Maestro Teacher"
+- tapOn:
+    id: "invite-email"
+- inputRandomEmail
+- tapOn:
+    id: "invite-send"
+- extendedWaitUntil:
+    visible:
+      id: "invite-sent"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Invited, hasn't set a password yet"
+    timeout: 15000

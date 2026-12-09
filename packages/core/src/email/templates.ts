@@ -60,3 +60,22 @@ export function resetPasswordMessage(input: {
     }),
   };
 }
+
+export function inviteMessage(input: {
+  appName: string;
+  to: string;
+  name: string;
+  url: string;
+}): EmailMessage {
+  const body = `Hi ${input.name}, you're invited to teach on ${input.appName}. Choose a password to activate your instructor account. The link expires in 7 days and can be used once.`;
+  return {
+    tag: "invite",
+    to: input.to,
+    subject: `You're invited to teach on ${input.appName}`,
+    text: `${body}\n\nChoose a password: ${input.url}\n\nIf you weren't expecting this, ignore this email.`,
+    html: layout(input.appName, `You're invited to teach on ${input.appName}`, body, {
+      label: "Choose a password",
+      url: input.url,
+    }),
+  };
+}

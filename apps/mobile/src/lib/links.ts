@@ -63,7 +63,7 @@ function normalise(path: string): string {
 
 /**
  * The app route for an incoming link, or Home for anything unknown. Email links keep only their
- * `token` parameter.
+ * `token` parameter, plus `invite=1` on a teacher invite (it only changes the reset screen's copy).
  */
 export function resolveIncomingLink(input: string): string {
   const parts = split(input);
@@ -72,7 +72,9 @@ export function resolveIncomingLink(input: string): string {
 
   if (TOKEN_ROUTES.has(path)) {
     const token = params.get("token");
-    return token && TOKEN.test(token) ? `${path}?token=${encodeURIComponent(token)}` : path;
+    if (!token || !TOKEN.test(token)) return path;
+    const invite = path === "/reset-password" && params.get("invite") === "1" ? "&invite=1" : "";
+    return `${path}?token=${encodeURIComponent(token)}${invite}`;
   }
   for (const [pattern, to] of WEB_ROUTES) {
     const match = pattern.exec(path);

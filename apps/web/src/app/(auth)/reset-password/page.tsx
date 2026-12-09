@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { ResetPasswordForm } from "@/components/forms/reset-password-form";
+import { Suspense } from "react";
+import { ResetPasswordFromUrl, ResetPasswordView } from "@/components/forms/reset-password-form";
 
-export const metadata: Metadata = { title: "Choose a new password", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Choose a password", referrer: "no-referrer" };
 
+/** Password reset, and the first password for invited instructors (`?invite=1`). */
 export default function ResetPasswordPage() {
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-title">Choose a new password</h1>
-        <p className="text-muted-foreground">
-          You&apos;ll be signed out on every device, then you can log in with the new password.
-        </p>
-      </div>
-      <ResetPasswordForm />
-    </div>
+    <Suspense fallback={<ResetPasswordView invite={false} />}>
+      <ResetPasswordFromUrl />
+    </Suspense>
   );
 }

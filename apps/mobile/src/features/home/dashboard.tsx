@@ -16,6 +16,7 @@ import {
 } from "@/components/ui";
 import { useSession } from "@/features/auth/auth-provider";
 import { MODE_LABEL } from "@/features/classes/mode";
+import { AdminSummary } from "@/features/manage/admin-summary";
 import { useOnForeground } from "@/features/system/use-foreground";
 import { api } from "@/lib/api";
 import { formatDay, formatStartsIn, formatTimeRange } from "@/lib/format";
@@ -208,10 +209,20 @@ function WeekCard({ week }: { week: WeekSummary }) {
 }
 
 /** The one thing a student opens the app for: their next (or live) class, on the ink card. */
-function NextClassCard({ item, now }: { item: ClassListItem; now: Date }) {
+export function NextClassCard({
+  item,
+  now,
+  selfId,
+}: {
+  item: ClassListItem;
+  now: Date;
+  selfId?: string;
+}) {
   const { colors, shape, spacing, elevation, ink } = useAppTheme();
   const live = item.status === "live";
   const host = item.role === "host";
+  // Admins may host any class; only the batch teacher reads "You teach this class".
+  const teaching = host && (!item.instructor || item.instructor.id === selfId);
   return (
     <View
       testID="home-next-class"
@@ -269,16 +280,28 @@ function NextClassCard({ item, now }: { item: ClassListItem; now: Date }) {
           />
           <View style={{ flex: 1 }}>
             <AppText variant="bodyStrong" style={{ color: ink.fg }} numberOfLines={1}>
-              {host ? "You teach this class" : (item.instructor?.name ?? item.batch.name)}
+              {teaching ? "You teach this class" : (item.instructor?.name ?? item.batch.name)}
             </AppText>
             <AppText variant="caption" style={{ color: ink.muted }} numberOfLines={1}>
-              {host || !item.instructor ? item.batch.name : "Your teacher"}
+              {teaching || !item.instructor
+                ? item.batch.name
+                : host
+                  ? "You can host this class"
+                  : "Your teacher"}
             </AppText>
           </View>
         </View>
       ) : null}
       <Button
-        label={live ? (host ? "Open your class" : "Join now") : "Get ready to join"}
+        label={
+          live
+            ? teaching
+              ? "Open your class"
+              : host
+                ? "Open class"
+                : "Join now"
+            : "Get ready to join"
+        }
         size="lg"
         fullWidth
         icon={<Ionicons name="videocam" size={20} color={colors.primaryForeground} />}
@@ -477,8 +500,9 @@ export function Dashboard() {
       ) : (
         <>
           {student ? <WeekCard week={data.week} /> : null}
+          {user.role === "super_admin" ? <AdminSummary /> : null}
           {next ? (
-            <NextClassCard item={next} now={now} />
+            <NextClassCard item={next} now={now} selfId={user?.id} />
           ) : (
             <Card style={{ alignItems: "center", paddingVertical: spacing.xl }}>
               <Ionicons name="calendar-clear-outline" size={32} color={colors.primaryStrong} />

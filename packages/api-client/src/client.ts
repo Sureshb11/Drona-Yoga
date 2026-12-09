@@ -101,6 +101,7 @@ import {
   type SignInResponse,
   type SignUpRequest,
   type UpdateMeRequest,
+  type InviteUserRequest,
   type UpdateUserRequest,
 } from "@repo/contracts";
 import type { z } from "zod";
@@ -348,6 +349,13 @@ export function createApiClient(options: ApiClientOptions) {
             body,
           })
         ).data,
+      /** Creates an instructor and emails a set-password link (valid 7 days). Super admin only. */
+      inviteUser: async (body: InviteUserRequest) =>
+        (await post("/admin/users/invite", adminUserEnvelopeSchema, body)).data,
+      /** Emails a new invite link to a user who hasn't set a password; the old link stops working. */
+      resendInvite: async (userId: string) =>
+        (await post(`/admin/users/${encodeURIComponent(userId)}/invite`, adminUserEnvelopeSchema))
+          .data,
       listAuditLogs: (query: Partial<ListAuditLogsQuery> = {}) =>
         request("/admin/audit-logs", auditLogListEnvelopeSchema, { query }),
     },

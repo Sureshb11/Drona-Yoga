@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
+import { InviteInstructorButton } from "@/components/admin/invite-instructor";
 import { FilterableTable } from "@/components/common/filterable-table";
 import { PageHeader } from "@/components/common/page-header";
 import { PersonCell } from "@/components/common/person-cell";
-import { PlannedAction } from "@/components/common/planned-action";
 import { StatusBadge } from "@/components/common/status-badge";
 import { listInstructorsAdmin } from "@/server/data/queries";
 import { requireUiPreview } from "@/server/preview";
@@ -20,12 +19,7 @@ export default async function AdminInstructorsPage() {
       <PageHeader
         title="Instructors"
         description="Teaching staff, their batches and recent load."
-        actions={
-          <PlannedAction feature="people">
-            <UserPlus aria-hidden="true" />
-            Invite instructor
-          </PlannedAction>
-        }
+        actions={<InviteInstructorButton />}
       />
       <FilterableTable
         caption="Instructors"

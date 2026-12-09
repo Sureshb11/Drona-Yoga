@@ -7,10 +7,17 @@ import { api } from "@/lib/api";
 import { describeError } from "@/lib/errors";
 import { useAppTheme } from "@/lib/theme";
 
-/** Opened from the reset email (a universal link to /reset-password?token=…). */
+/**
+ * Opened from the reset email (a universal link to /reset-password?token=…), or from a teacher
+ * invite (the same link with invite=1), where it sets the first password.
+ */
 export default function ResetPasswordScreen() {
   const { spacing } = useAppTheme();
-  const { token } = useLocalSearchParams<{ token?: string }>();
+  const { token, invite: inviteParam } = useLocalSearchParams<{
+    token?: string;
+    invite?: string;
+  }>();
+  const invite = inviteParam === "1";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
@@ -41,23 +48,36 @@ export default function ResetPasswordScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "New password" }} />
+      <Stack.Screen options={{ title: invite ? "Set your password" : "New password" }} />
       <Screen>
         {!token ? (
           <>
             <Notice
               tone="danger"
               title="This link is incomplete"
-              description="Open the latest reset email again, or ask for a new link."
+              description={
+                invite
+                  ? "Open the invite email again, or ask the studio to send a new invite."
+                  : "Open the latest reset email again, or ask for a new link."
+              }
             />
-            <Button label="Request a new link" onPress={() => router.replace("/forgot-password")} />
+            {invite ? null : (
+              <Button
+                label="Request a new link"
+                onPress={() => router.replace("/forgot-password")}
+              />
+            )}
           </>
         ) : done ? (
           <>
             <Notice
               tone="success"
-              title="Password changed"
-              description="Sign in with your new password. You were signed out on every device."
+              title={invite ? "You're all set" : "Password changed"}
+              description={
+                invite
+                  ? "Sign in with your email and the password you chose."
+                  : "Sign in with your new password. You were signed out on every device."
+              }
               testID="reset-done"
             />
             <Button
@@ -70,7 +90,9 @@ export default function ResetPasswordScreen() {
         ) : (
           <>
             <View style={{ gap: spacing.xs }}>
-              <AppText variant="title">Choose a new password</AppText>
+              <AppText variant="title">
+                {invite ? "Welcome! Choose your password" : "Choose a new password"}
+              </AppText>
               <AppText tone="muted">Use at least 10 characters.</AppText>
             </View>
             <TextField

@@ -136,3 +136,20 @@ export function initials(name: string): string {
   const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "";
   return (first + last).toUpperCase() || "?";
 }
+
+/**
+ * What an admin typed as rupees ("3999", "3,999.5", "₹ 1,499.00") → integer paise, or null when it
+ * isn't a valid non-negative amount with at most two decimals. The server validates again.
+ */
+export function parseRupees(text: string): number | null {
+  const cleaned = text.replace(/[₹,\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const [whole = "0", fraction = ""] = cleaned.split(".");
+  const paise = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  return Number.isSafeInteger(paise) ? paise : null;
+}
+
+/** Integer paise → what to show in a rupee input: "3999" or "3999.50". */
+export function rupeesInput(paise: number): string {
+  return paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2);
+}

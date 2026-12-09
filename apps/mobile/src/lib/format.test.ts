@@ -1,4 +1,4 @@
-import { formatStartsIn, initials } from "./format";
+import { formatStartsIn, initials, parseRupees, rupeesInput } from "./format";
 
 describe("formatStartsIn", () => {
   const now = new Date(2026, 11, 9, 14, 0); // 9 Dec, 2 pm local time
@@ -37,5 +37,23 @@ describe("initials", () => {
     expect(initials("  meera  ")).toBe("M");
     expect(initials("Sri Ram Kumar")).toBe("SK");
     expect(initials("")).toBe("?");
+  });
+});
+
+describe("parseRupees", () => {
+  it("turns typed rupees into integer paise", () => {
+    expect(parseRupees("3999")).toBe(399900);
+    expect(parseRupees("₹ 3,999.5")).toBe(399950);
+    expect(parseRupees("0.05")).toBe(5);
+  });
+
+  it("refuses anything that isn't a plain non-negative amount", () => {
+    for (const bad of ["", "-1", "12.345", "abc", "1.2.3"]) expect(parseRupees(bad)).toBeNull();
+  });
+
+  it("round-trips through the input format", () => {
+    expect(rupeesInput(399900)).toBe("3999");
+    expect(rupeesInput(399950)).toBe("3999.50");
+    expect(parseRupees(rupeesInput(123456))).toBe(123456);
   });
 });

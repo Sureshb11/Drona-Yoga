@@ -29,6 +29,21 @@ describe("resolveIncomingLink", () => {
     );
   });
 
+  it("keeps the invite flag on a teacher invite link, and only there", () => {
+    expect(
+      resolveIncomingLink("https://yoga.example.com/reset-password?token=abc123&invite=1&x=2"),
+    ).toBe("/reset-password?token=abc123&invite=1");
+    expect(resolveIncomingLink("yogaclassroom://reset-password?token=abc123&invite=1")).toBe(
+      "/reset-password?token=abc123&invite=1",
+    );
+    expect(
+      resolveIncomingLink("https://yoga.example.com/reset-password?token=abc&invite=yes"),
+    ).toBe("/reset-password?token=abc");
+    expect(resolveIncomingLink("https://yoga.example.com/verify-email?token=abc&invite=1")).toBe(
+      "/verify-email?token=abc",
+    );
+  });
+
   it("sends unknown or malformed links Home", () => {
     expect(resolveIncomingLink("https://yoga.example.com/admin/users")).toBe(HOME_PATH);
     expect(resolveIncomingLink("https://yoga.example.com/student/classes/not-a-uuid")).toBe(

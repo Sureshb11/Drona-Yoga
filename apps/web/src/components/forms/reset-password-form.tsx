@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { resetPasswordRequestSchema } from "@repo/contracts";
@@ -20,7 +21,32 @@ const resetFormSchema = resetPasswordRequestSchema
     message: "Passwords don't match",
   });
 
-export function ResetPasswordForm() {
+/**
+ * Heading and form for /reset-password. Invite links (`invite=1`) set the first password of an
+ * instructor account an admin created; the API call is the same.
+ */
+export function ResetPasswordView({ invite }: { invite: boolean }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-title">{invite ? "Set your password" : "Choose a new password"}</h1>
+        <p className="text-muted-foreground">
+          {invite
+            ? "Choose a password to activate your instructor account, then log in with it."
+            : "You'll be signed out on every device, then you can log in with the new password."}
+        </p>
+      </div>
+      <ResetPasswordForm invite={invite} />
+    </div>
+  );
+}
+
+/** Reads `invite=1` from the URL; render inside a Suspense boundary. */
+export function ResetPasswordFromUrl() {
+  return <ResetPasswordView invite={useSearchParams().get("invite") === "1"} />;
+}
+
+export function ResetPasswordForm({ invite = false }: { invite?: boolean }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<FormFailure | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -42,7 +68,9 @@ export function ResetPasswordForm() {
       if (result.errors.token) {
         setFailure({
           code: "VALIDATION_FAILED",
-          message: "This reset link is incomplete. Request a new one.",
+          message: invite
+            ? "This invite link is incomplete. Ask your admin to resend it."
+            : "This reset link is incomplete. Request a new one.",
           fieldErrors: {},
         });
       }
@@ -64,7 +92,7 @@ export function ResetPasswordForm() {
   if (done) {
     return (
       <div className="flex flex-col gap-6">
-        <FormStatus tone="success" title="Password changed">
+        <FormStatus tone="success" title={invite ? "Password set" : "Password changed"}>
           <p>{done}</p>
         </FormStatus>
         <Button asChild size="lg" className="w-full rounded-full">
@@ -78,7 +106,7 @@ export function ResetPasswordForm() {
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
       <FieldGroup className="gap-5">
         <Field data-invalid={!!errors.password}>
-          <FieldLabel htmlFor="password">New password</FieldLabel>
+          <FieldLabel htmlFor="password">{invite ? "Password" : "New password"}</FieldLabel>
           <Input
             id="password"
             name="password"
@@ -94,7 +122,9 @@ export function ResetPasswordForm() {
           <FieldError id="password-error">{errors.password}</FieldError>
         </Field>
         <Field data-invalid={!!errors.confirmPassword}>
-          <FieldLabel htmlFor="confirmPassword">Confirm new password</FieldLabel>
+          <FieldLabel htmlFor="confirmPassword">
+            {invite ? "Confirm password" : "Confirm new password"}
+          </FieldLabel>
           <Input
             id="confirmPassword"
             name="confirmPassword"
@@ -109,13 +139,14 @@ export function ResetPasswordForm() {
       </FieldGroup>
       {failure && (
         <FormStatus tone="error" title={failure.message}>
+          {invite ? <p>Ask your admin to resend the invite, or request a reset link.</p> : null}
           <Link href="/forgot-password" className="font-medium text-primary-strong underline">
             Request a new reset link
           </Link>
         </FormStatus>
       )}
       <Button type="submit" size="lg" className="w-full rounded-full" disabled={pending}>
-        {pending ? "Saving…" : "Set new password"}
+        {pending ? "Saving…" : invite ? "Set your password" : "Set new password"}
       </Button>
     </form>
   );

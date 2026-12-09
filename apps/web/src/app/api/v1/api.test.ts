@@ -4,7 +4,10 @@ import type * as NextServer from "next/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getCore, getDatabaseHandle } from "@/server/core";
 import * as adminUser from "./admin/users/[userId]/route";
+import * as resendInvite from "./admin/users/[userId]/invite/route";
+import * as inviteUser from "./admin/users/invite/route";
 import * as adminUsers from "./admin/users/route";
+import * as resetPassword from "./auth/reset-password/route";
 import * as auditLogs from "./admin/audit-logs/route";
 import * as session from "./auth/session/route";
 import * as signIn from "./auth/sign-in/route";
@@ -62,8 +65,10 @@ async function login(local: string) {
   };
 }
 
+let consoleInfo: { mock: { calls: unknown[][] } };
+
 beforeAll(async () => {
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
+  consoleInfo = vi.spyOn(console, "info").mockImplementation(() => undefined);
   await runMigrations(getDatabaseHandle());
   await seedDevelopmentData(getCore().db);
 }, 60_000);
@@ -287,5 +292,114 @@ describe("CSRF protection", () => {
     );
     expect(ok.status).toBe(200);
     expect(((await ok.json()) as { data: { role: string } }).data.role).toBe("instructor");
+  });
+});
+
+describe("instructor invites", () => {
+  let admin: Awaited<ReturnType<typeof login>>;
+  beforeAll(async () => {
+    admin = await login("admin");
+  });
+
+  /** The development email provider logs messages; the latest invite token for an address. */
+  function latestInviteToken(email: string): string {
+    const line = consoleInfo.mock.calls
+      .map((args) => String(args[0]))
+      .reverse()
+      .find((text) => text.startsWith(`[email:invite] to=${email} `));
+    const match = line && /token=([^\s&]+)&invite=1/.exec(line);
+    if (!match?.[1]) throw new Error(`No invite email for ${email}`);
+    return decodeURIComponent(match[1]);
+  }
+
+  it("lets an admin invite and resend, and the link sets the first password", async () => {
+    const { cookie } = admin;
+    const email = "invited.teacher@example.com";
+    const created = await inviteUser.POST(
+      request("/admin/users/invite", {
+        method: "POST",
+        body: { name: "Invited Teacher", email, role: "instructor" },
+        headers: { cookie },
+      }),
+      noParams,
+    );
+    expect(created.status).toBe(201);
+    const user = ((await created.json()) as { data: { id: string; invitePending: boolean } }).data;
+    expect(user.invitePending).toBe(true);
+    const first = latestInviteToken(email);
+
+    const params = { params: Promise.resolve({ userId: user.id }) };
+    const resent = await resendInvite.POST(
+      request(`/admin/users/${user.id}/invite`, { method: "POST", headers: { cookie } }),
+      params,
+    );
+    expect(resent.status).toBe(200);
+    const second = latestInviteToken(email);
+    expect(second).not.toBe(first);
+
+    const password = "a brand new teaching password";
+    const stale = await resetPassword.POST(
+      request("/auth/reset-password", { method: "POST", body: { token: first, password } }),
+      noParams,
+    );
+    expect(stale.status).toBe(400);
+    const accepted = await resetPassword.POST(
+      request("/auth/reset-password", { method: "POST", body: { token: second, password } }),
+      noParams,
+    );
+    expect(accepted.status).toBe(200);
+
+    const signedIn = await signIn.POST(
+      request("/auth/sign-in", { method: "POST", body: { email, password } }),
+      noParams,
+    );
+    expect(signedIn.status).toBe(200);
+
+    const again = await resendInvite.POST(
+      request(`/admin/users/${user.id}/invite`, { method: "POST", headers: { cookie } }),
+      params,
+    );
+    expect(again.status).toBe(422);
+  });
+
+  it("answers 409 for an existing email and 400 for a non-instructor role", async () => {
+    const { cookie } = admin;
+    const duplicate = await inviteUser.POST(
+      request("/admin/users/invite", {
+        method: "POST",
+        body: { name: "Sneha", email: seedEmail("sneha.patil"), role: "instructor" },
+        headers: { cookie },
+      }),
+      noParams,
+    );
+    expect(duplicate.status).toBe(409);
+    const adminRole = await inviteUser.POST(
+      request("/admin/users/invite", {
+        method: "POST",
+        body: { name: "Boss", email: "boss@example.com", role: "super_admin" },
+        headers: { cookie },
+      }),
+      noParams,
+    );
+    expect(adminRole.status).toBe(400);
+  });
+
+  it.each(["ananya.rao", "meera.iyer"])("forbids invites for %s", async (local) => {
+    const { cookie } = await login(local);
+    const response = await inviteUser.POST(
+      request("/admin/users/invite", {
+        method: "POST",
+        body: { name: "Sneaky", email: "sneaky@example.com", role: "instructor" },
+        headers: { cookie },
+      }),
+      noParams,
+    );
+    expect(response.status).toBe(403);
+    const target = admin.body.data.user.id;
+    const resend = await resendInvite.POST(
+      request(`/admin/users/${target}/invite`, { method: "POST", headers: { cookie } }),
+      { params: Promise.resolve({ userId: target }) },
+    );
+    expect(resend.status).toBe(403);
   });
 });

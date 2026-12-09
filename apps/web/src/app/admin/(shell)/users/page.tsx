@@ -9,7 +9,7 @@ export default function AdminUsersPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Users"
-        description="Every account on the platform. Make someone an instructor or admin, or suspend an account. People register themselves; changes are audit logged."
+        description="Every account on the platform. Invite instructors, make someone an instructor or admin, or suspend an account. Students register themselves; changes are audit logged."
       />
       <UsersAdmin />
     </div>

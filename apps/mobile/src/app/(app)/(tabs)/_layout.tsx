@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
 import type { ColorValue } from "react-native";
+import { canOpenManage, usePermissions } from "@/features/manage/access";
 import { FloatingTabBar } from "@/features/navigation/floating-tab-bar";
 import { useAppTheme } from "@/lib/theme";
 
@@ -29,11 +30,12 @@ function icon(name: IconName, focusedName: IconName) {
 }
 
 /**
- * Main navigation: four tabs in a floating bar. Membership lives under "You" (D-60); the server
- * still checks every request.
+ * Main navigation: four tabs in a floating bar, plus "Manage" for accounts the server lets run
+ * the studio (D-61). Membership lives under "You" (D-60). The server checks every request.
  */
 export default function TabsLayout() {
   const { colors } = useAppTheme();
+  const manage = canOpenManage(usePermissions());
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
@@ -59,6 +61,16 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="groups"
         options={{ title: "Groups", tabBarIcon: icon("chatbubbles-outline", "chatbubbles") }}
+      />
+      <Tabs.Screen
+        name="manage"
+        options={{
+          title: "Manage",
+          tabBarIcon: icon("briefcase-outline", "briefcase"),
+          tabBarButtonTestID: "tab-manage",
+          // Hidden for students and teachers (the tab bar skips display: none).
+          tabBarItemStyle: manage ? undefined : { display: "none" },
+        }}
       />
       <Tabs.Screen
         name="profile"

@@ -47,6 +47,35 @@ export default function SignedInLayout() {
         <Stack.Screen name="attendance" options={{ title: "Attendance" }} />
         <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
         <Stack.Screen name="profile-edit" options={{ title: "Edit profile" }} />
+        <Stack.Screen name="manage/people/index" options={{ title: "People" }} />
+        <Stack.Screen name="manage/people/[userId]" options={{ title: "" }} />
+        <Stack.Screen name="manage/people/invite" options={{ title: "Invite a teacher" }} />
+        <Stack.Screen name="manage/batches/index" options={{ title: "Batches" }} />
+        <Stack.Screen name="manage/batches/new" options={{ title: "New batch" }} />
+        <Stack.Screen name="manage/batches/[batchId]/index" options={{ title: "" }} />
+        <Stack.Screen name="manage/batches/[batchId]/edit" options={{ title: "Batch details" }} />
+        <Stack.Screen name="manage/batches/[batchId]/teachers" options={{ title: "Teachers" }} />
+        <Stack.Screen
+          name="manage/batches/[batchId]/add-student"
+          options={{ title: "Add a student" }}
+        />
+        <Stack.Screen
+          name="manage/batches/[batchId]/schedule"
+          options={{ title: "Add to schedule" }}
+        />
+        <Stack.Screen
+          name="manage/classes/[classId]/attendance"
+          options={{ title: "Attendance" }}
+        />
+        <Stack.Screen name="manage/memberships/index" options={{ title: "Memberships" }} />
+        <Stack.Screen name="manage/memberships/grant" options={{ title: "Give a membership" }} />
+        <Stack.Screen name="manage/catalog/index" options={{ title: "Plans and add-ons" }} />
+        <Stack.Screen name="manage/catalog/plan" options={{ title: "Plan" }} />
+        <Stack.Screen name="manage/catalog/addon" options={{ title: "Add-on" }} />
+        <Stack.Screen name="manage/payments/index" options={{ title: "Payments" }} />
+        <Stack.Screen name="manage/payments/[paymentId]" options={{ title: "Payment" }} />
+        <Stack.Screen name="manage/reports" options={{ title: "Reports" }} />
+        <Stack.Screen name="manage/audit" options={{ title: "Audit log" }} />
       </Stack>
     </>
   );

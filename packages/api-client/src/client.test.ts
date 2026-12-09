@@ -36,6 +36,42 @@ describe("createApiClient", () => {
     expect(init?.credentials).toBe("include");
   });
 
+  it("posts instructor invites and resends to the admin endpoints", async () => {
+    const user = {
+      id: "6f1c2a43-8a3e-4c39-9b8e-2f4d1c0a9e11",
+      name: "New Teacher",
+      email: "new.teacher@example.com",
+      emailVerified: true,
+      role: "instructor",
+      status: "active",
+      createdAt: "2026-12-09T10:00:00.000Z",
+      lastActiveAt: null,
+      invitePending: true,
+    };
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(200, { data: user }));
+    const client = createApiClient({ baseUrl: "https://api.example.com", fetch: fetchMock });
+
+    const invited = await client.admin.inviteUser({
+      name: user.name,
+      email: user.email,
+      role: "instructor",
+    });
+    expect(invited.invitePending).toBe(true);
+    const [inviteUrl, inviteInit] = fetchMock.mock.calls[0]!;
+    expect(inviteUrl).toBe("https://api.example.com/api/v1/admin/users/invite");
+    expect(inviteInit?.method).toBe("POST");
+    expect(JSON.parse(String(inviteInit?.body))).toEqual({
+      name: user.name,
+      email: user.email,
+      role: "instructor",
+    });
+
+    await client.admin.resendInvite(user.id);
+    const [resendUrl, resendInit] = fetchMock.mock.calls[1]!;
+    expect(resendUrl).toBe(`https://api.example.com/api/v1/admin/users/${user.id}/invite`);
+    expect(resendInit?.method).toBe("POST");
+  });
+
   it("uses same-origin relative URLs when baseUrl is empty", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
       jsonResponse(200, { data: { status: "ok", version: "1", time: "2026-12-08T10:00:00Z" } }),

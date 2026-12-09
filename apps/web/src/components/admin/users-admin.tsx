@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { selectClass } from "@/components/batches/batch-directory";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatusBadge } from "@/components/common/status-badge";
+import { InviteInstructorButton } from "@/components/admin/invite-instructor";
 import { toFormFailure } from "@/components/forms/api-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -167,6 +168,41 @@ function AccessSheet({
   );
 }
 
+/** Emails a pending invitee a fresh link; the previous link stops working. */
+function ResendInviteButton({ user }: { user: AdminUser }) {
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+  async function resend() {
+    setState("sending");
+    setError(null);
+    try {
+      await api.admin.resendInvite(user.id);
+      setState("sent");
+    } catch (e) {
+      setError(toFormFailure(e).message);
+      setState("idle");
+    }
+  }
+  return (
+    <span className="inline-flex flex-col items-end">
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={state !== "idle"}
+        onClick={() => void resend()}
+        aria-label={`Resend invite to ${user.email}`}
+      >
+        {state === "sending" ? "Sending…" : state === "sent" ? "Invite sent" : "Resend invite"}
+      </Button>
+      {error && (
+        <span role="alert" className="text-xs text-destructive">
+          {error}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** /admin/users: every account, with search, filters, paging and role/status changes. */
 export function UsersAdmin() {
   const [rows, setRows] = useState<AdminUser[] | null>(null);
@@ -216,58 +252,66 @@ export function UsersAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQuery(q.trim());
-        }}
-      >
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Search
-          <span className="flex gap-2">
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Name or email"
-              className="w-64"
-            />
-            <Button type="submit" variant="outline" size="icon" aria-label="Search">
-              <Search aria-hidden="true" />
-            </Button>
-          </span>
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Role
-          <select
-            className={selectClass}
-            value={role}
-            onChange={(e) => setRole(e.target.value as UserRole | "")}
-          >
-            <option value="">All roles</option>
-            {USER_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABEL[r]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Status
-          <select
-            className={selectClass}
-            value={status}
-            onChange={(e) => setStatus(e.target.value as UserStatus | "")}
-          >
-            <option value="">All statuses</option>
-            {USER_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {humanize(s)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </form>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQuery(q.trim());
+          }}
+        >
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Search
+            <span className="flex gap-2">
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Name or email"
+                className="w-64"
+              />
+              <Button type="submit" variant="outline" size="icon" aria-label="Search">
+                <Search aria-hidden="true" />
+              </Button>
+            </span>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Role
+            <select
+              className={selectClass}
+              value={role}
+              onChange={(e) => setRole(e.target.value as UserRole | "")}
+            >
+              <option value="">All roles</option>
+              {USER_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABEL[r]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Status
+            <select
+              className={selectClass}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as UserStatus | "")}
+            >
+              <option value="">All statuses</option>
+              {USER_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {humanize(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </form>
+        <InviteInstructorButton
+          variant="outline"
+          onInvited={(user) =>
+            setRows((current) => [user, ...(current ?? []).filter((u) => u.id !== user.id)])
+          }
+        />
+      </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -310,16 +354,25 @@ export function UsersAdmin() {
                     </TableCell>
                     <TableCell>{ROLE_LABEL[u.role]}</TableCell>
                     <TableCell>
-                      <StatusBadge status={u.status} />
+                      {u.invitePending && u.status === "active" ? (
+                        <StatusBadge status="invited" />
+                      ) : (
+                        <StatusBadge status={u.status} />
+                      )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatDate(u.createdAt)}</TableCell>
                     <TableCell className="whitespace-nowrap">
                       {u.lastActiveAt ? formatDate(u.lastActiveAt) : "Never"}
                     </TableCell>
                     <TableCell className="pr-6 text-right">
-                      <Button variant="ghost" size="sm" onClick={() => setEditing(u)}>
-                        Change access
-                      </Button>
+                      <span className="inline-flex items-start gap-1">
+                        {u.invitePending && u.status === "active" && (
+                          <ResendInviteButton user={u} />
+                        )}
+                        <Button variant="ghost" size="sm" onClick={() => setEditing(u)}>
+                          Change access
+                        </Button>
+                      </span>
                     </TableCell>
                   </TableRow>
                 ))}
