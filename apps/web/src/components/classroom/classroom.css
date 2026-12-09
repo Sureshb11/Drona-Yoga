@@ -1,0 +1,38 @@
+/*
+ * LiveKit component theme mapped onto the brand tokens (no colours of its own), so the
+ * classroom follows the configured brand like the rest of the app.
+ */
+.classroom[data-lk-theme] {
+  --lk-bg: var(--foreground);
+  --lk-bg2: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --lk-bg3: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --lk-bg4: color-mix(in oklab, var(--foreground) 68%, var(--background));
+  --lk-bg5: color-mix(in oklab, var(--foreground) 58%, var(--background));
+  --lk-fg: var(--background);
+  --lk-fg2: color-mix(in oklab, var(--background) 88%, var(--foreground));
+  --lk-border-color: color-mix(in oklab, var(--background) 15%, transparent);
+  --lk-accent-bg: var(--primary);
+  --lk-accent-fg: var(--primary-foreground);
+  --lk-danger: var(--destructive);
+  --lk-success: var(--success);
+  --lk-warning: var(--warning);
+  --lk-font-family: var(--font-brand);
+  --lk-border-radius: var(--radius);
+  --lk-control-bar-height: 0;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.classroom .lk-participant-tile {
+  border-radius: var(--radius);
+}
+
+.classroom
+  .lk-participant-tile[data-lk-speaking="true"]:not([data-lk-source="screen_share"])::after {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.classroom .lk-grid-layout,
+.classroom .lk-focus-layout {
+  height: 100%;
+}

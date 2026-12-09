@@ -1,0 +1,19 @@
+{
+  "name": "@repo/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed fetch client for /api/v1, built on @repo/contracts. Used by web client components and the Expo app.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@repo/contracts": "workspace:*",
+    "zod": "catalog:"
+  }
+}

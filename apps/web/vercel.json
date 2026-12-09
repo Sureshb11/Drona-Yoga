@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "crons": [
+    { "path": "/api/v1/internal/cron/notifications", "schedule": "*/5 * * * *" },
+    { "path": "/api/v1/internal/cron/close-classes", "schedule": "*/10 * * * *" },
+    { "path": "/api/v1/internal/cron/billing", "schedule": "*/15 * * * *" },
+    { "path": "/api/v1/internal/cron/generate-sessions", "schedule": "30 0 * * *" }
+  ]
+}

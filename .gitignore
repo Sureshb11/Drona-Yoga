@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment files: never commit real values (each app ships a .env.example)
+.env
+.env*.local
+.env.development
+.env.production
+.env.test
+!.env.example
+
+# Next.js (apps/web)
+.next/
+out/
+next-env.d.ts
+
+# Expo / React Native (apps/mobile)
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+/apps/mobile/ios/
+/apps/mobile/android/
+.kotlin/
+.metro-health-check*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Local PGlite databases (credential-free development)
+.data/
+
+# Build output and caches
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+.eslintcache
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Secrets and certificates
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

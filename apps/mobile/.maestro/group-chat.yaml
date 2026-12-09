@@ -1,0 +1,51 @@
+# Group chat flow with a seeded student: sign in, open the batch group, send a message, sign out.
+# Needs the same setup as smoke.yaml plus a seeded database (pnpm db:setup). Pass the seed
+# password from packages/core/src/seed/development.ts without writing it into this file:
+#   maestro test -e MAESTRO_APP_ID=<app id> -e MAESTRO_SEED_PASSWORD=<password> .maestro/group-chat.yaml
+appId: ${MAESTRO_APP_ID}
+name: Group chat - student signs in and sends a message
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Live online yoga"
+    timeout: 20000
+- tapOn: "Sign in"
+- tapOn:
+    id: "sign-in-email"
+- inputText: "ananya.rao@drona-yoga.test"
+- tapOn:
+    id: "sign-in-password"
+- inputText: ${MAESTRO_SEED_PASSWORD}
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "home-next-class"
+    timeout: 20000
+- tapOn: "Groups"
+- extendedWaitUntil:
+    visible: "Morning Hatha Flow.*"
+    timeout: 15000
+- tapOn: "Morning Hatha Flow.*"
+- extendedWaitUntil:
+    visible:
+      id: "composer-input"
+    timeout: 15000
+- tapOn:
+    id: "composer-input"
+- inputText: "Hello from Maestro"
+- tapOn:
+    id: "composer-send"
+- extendedWaitUntil:
+    visible: "Hello from Maestro"
+    timeout: 10000
+- back
+- tapOn: "You"
+- tapOn:
+    id: "sign-out"
+- tapOn:
+    id: "sign-out-confirm"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 10000

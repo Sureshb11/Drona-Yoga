@@ -1,0 +1,17 @@
+# Smoke flow: the app launches, renders the branded welcome screen and reaches the API.
+# Needs a development build or Expo Go running on a simulator/emulator, the web API running
+# (pnpm dev:web) and MAESTRO_APP_ID set to the app id (EXPO_IOS_BUNDLE_ID / EXPO_ANDROID_PACKAGE).
+appId: ${MAESTRO_APP_ID}
+name: Smoke - welcome screen and API connection
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Live online yoga"
+    timeout: 20000
+- assertVisible: "Sign in"
+- tapOn: "Trouble connecting\\?"
+- tapOn: "Check connection"
+- extendedWaitUntil:
+    visible: "Connected\\. Platform version .*"
+    timeout: 15000

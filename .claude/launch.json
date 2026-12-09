@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:web"],
+      "port": 3000
+    },
+    {
+      "name": "web-no-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:web"],
+      "env": {
+        "UI_PREVIEW": "false"
+      },
+      "port": 3000
+    },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "web", "exec", "next", "start", "-p", "3100"],
+      "env": {
+        "UI_PREVIEW": "false",
+        "DATABASE_URL": "pglite:.data/dev-db",
+        "RESEND_API_KEY": "re_placeholder_local_perf_run",
+        "EMAIL_FROM": "Drona Local <noreply@drona-yoga.test>"
+      },
+      "port": 3100
+    }
+  ]
+}

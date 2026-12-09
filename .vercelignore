@@ -1,0 +1,25 @@
+# What `vercel deploy` must never upload from this monorepo. Plain names match at every level
+# (gitignore syntax; scripts/deploy-preview.sh also feeds this file to rsync).
+# Secrets and local data
+.env
+.env.*
+.data
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.mobileprovision
+.claude
+
+# Dependencies, builds and caches (Vercel installs and builds itself)
+node_modules
+.next
+dist
+.expo
+.turbo
+coverage
+*.tsbuildinfo
+*.log
+apps/mobile/ios
+apps/mobile/android

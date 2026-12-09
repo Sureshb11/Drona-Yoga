@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo placeholder">
+  <!-- Placeholder mark. Replace with the real brand logo (or set NEXT_PUBLIC_BRAND_LOGO). -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#e5e5e5" stroke="#a3a3a3" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="32" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#737373">LOGO</text>
+</svg>

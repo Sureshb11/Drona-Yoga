@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality gate and builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Non-secret build-time configuration only. Secrets never go in workflow files.
+      APP_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck, lint, tests and formatting
+        run: pnpm quality
+
+      - name: Build web
+        run: pnpm build:web
+
+      - name: Build mobile bundles
+        run: pnpm build:mobile

@@ -1,0 +1,31 @@
+packages:
+  - apps/*
+  - packages/*
+
+# React Native autolinking and Metro expect a flat node_modules layout.
+# Hoisting keeps the Expo app reliable inside the monorepo; Next.js is unaffected.
+nodeLinker: hoisted
+
+# Single source of truth for versions shared across workspaces.
+# React / React Native versions are pinned per app (Expo manages its own via `expo install`).
+catalog:
+  zod: ^4.6.7
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  eslint: ^10.16.0
+  prettier: ^3.10.2
+  "@types/node": ^22.0.0
+  # LiveKit browser/RN client, used by the web classroom and the mobile classroom.
+  livekit-client: ^2.26.2
+
+# Packages allowed to run install scripts.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  # Ships prebuilt binaries; its install script only compiles a fallback.
+  "@parcel/watcher": false
+  # Platform binaries come from optional @esbuild/* packages; the script only verifies them.
+  esbuild: false
+  # Same pattern: the binary comes from optional @sentry/cli-* platform packages; the script is a
+  # download fallback.
+  "@sentry/cli": false

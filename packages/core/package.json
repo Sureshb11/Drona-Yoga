@@ -1,0 +1,33 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Domain services, authentication, authorization and business rules. Server-only: never imported by the mobile app or client components.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "admin:bootstrap": "tsx src/scripts/bootstrap-admin.ts"
+  },
+  "dependencies": {
+    "@repo/contracts": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/validation": "workspace:*",
+    "better-auth": "1.7.29",
+    "drizzle-orm": "^0.45.4",
+    "livekit-server-sdk": "^2.20.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "~0.6.1",
+    "@types/node": "catalog:",
+    "tsx": "^4.23.15",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

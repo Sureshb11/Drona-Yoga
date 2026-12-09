@@ -1,0 +1,19 @@
+{
+  "name": "@repo/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Brand configuration and semantic design tokens, rendered as CSS variables (web) and a theme object (mobile).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@repo/validation": "workspace:*",
+    "zod": "catalog:"
+  }
+}

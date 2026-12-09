@@ -1,0 +1,19 @@
+{
+  "name": "@repo/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API contracts: request/response schemas, shared enums, error codes and envelopes for /api/v1.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@repo/validation": "workspace:*",
+    "zod": "catalog:"
+  }
+}
